@@ -14,7 +14,7 @@
       <span class="logo-icon">📊</span>
       <div>
         <h1>TorS Indicator Configurator</h1>
-        <p>ThinkorSwim ThinkScript Code Generator</p>
+        <p>ThinkorSwim ThinkScript Generator</p>
       </div>
     </div>
     <div class="header-actions">
@@ -24,218 +24,306 @@
   </div>
 </header>
 
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab active" data-tab="visual">📈 Visual Preview</button>
+  <button class="tab" data-tab="code">⚙️ Code Generator</button>
+</div>
+
 <main>
-  <!-- ===== LEFT: CONFIG PANEL ===== -->
-  <aside class="config-panel" id="configPanel">
 
-    <!-- Session Settings -->
-    <div class="section">
-      <h2 class="section-title">Session Settings</h2>
-      <div class="field">
-        <label>Opening Range Duration</label>
-        <select id="openingRangeMins">
-          <option value="15">15 minutes</option>
-          <option value="30" selected>30 minutes (default)</option>
-          <option value="45">45 minutes</option>
-          <option value="60">60 minutes</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Preferred Timeframe <span class="hint">(used in comments only)</span></label>
-        <select id="preferredTimeframe">
-          <option value="1">1-minute</option>
-          <option value="2" selected>2-minute</option>
-          <option value="5">5-minute</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Line Weight <span class="hint">(1–5)</span></label>
-        <input type="number" id="lineWeight" min="1" max="5" value="2">
-      </div>
-    </div>
+  <!-- ===== TAB: VISUAL PREVIEW ===== -->
+  <div class="tab-panel active" id="panel-visual">
 
-    <!-- Previous Day High/Low -->
-    <div class="section">
-      <div class="section-header">
-        <h2 class="section-title">Previous Day High / Low</h2>
-        <label class="toggle-label" title="Show/Hide">
-          <input type="checkbox" id="showPrevDay" checked>
-          <span class="toggle"></span>
-        </label>
+    <!-- Left: price inputs -->
+    <aside class="input-panel" id="inputPanel">
+
+      <div class="input-toolbar">
+        <button class="btn btn-sm btn-ghost" id="sampleBtn">Load Sample Data</button>
+        <button class="btn btn-sm btn-ghost" id="clearBtn">Clear</button>
       </div>
-      <div class="level-body" id="prevDayBody">
+
+      <div class="section">
+        <h2 class="section-title">Previous Day</h2>
         <div class="field-row">
           <div class="field">
-            <label>High Color</label>
-            <div class="color-wrap">
-              <select id="prevDayHighColor" data-default="RED"></select>
-              <span class="swatch" id="prevDayHighColorSwatch"></span>
-            </div>
+            <label>PDH — High <span class="pill red">Red</span></label>
+            <input type="number" id="v-pdh" step="0.01" placeholder="e.g. 524.50">
           </div>
           <div class="field">
-            <label>Low Color</label>
-            <div class="color-wrap">
-              <select id="prevDayLowColor" data-default="GREEN"></select>
-              <span class="swatch" id="prevDayLowColorSwatch"></span>
-            </div>
+            <label>PDL — Low <span class="pill green">Green</span></label>
+            <input type="number" id="v-pdl" step="0.01" placeholder="e.g. 517.25">
           </div>
         </div>
-        <div class="alerts-row">
-          <span class="alerts-label">Alerts</span>
-          <label class="cb-label"><input type="checkbox" id="alertPrevDayHigh" checked> High cross</label>
-          <label class="cb-label"><input type="checkbox" id="alertPrevDayLow" checked> Low cross</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Overnight High/Low -->
-    <div class="section">
-      <div class="section-header">
-        <h2 class="section-title">Overnight High / Low</h2>
-        <label class="toggle-label" title="Show/Hide">
-          <input type="checkbox" id="showOvernight" checked>
-          <span class="toggle"></span>
+        <label class="cb-label mt4">
+          <input type="checkbox" id="v-showBox" checked>
+          Show shaded box + midpoint line
         </label>
       </div>
-      <div class="level-body" id="overnightBody">
+
+      <div class="section">
+        <h2 class="section-title">Overnight Session</h2>
         <div class="field-row">
           <div class="field">
-            <label>High Color</label>
-            <div class="color-wrap">
-              <select id="overnightHighColor" data-default="LIGHT_GREEN"></select>
-              <span class="swatch" id="overnightHighColorSwatch"></span>
-            </div>
+            <label>ONH — High <span class="pill ltgreen">Lt Green</span></label>
+            <input type="number" id="v-onh" step="0.01" placeholder="e.g. 525.80">
           </div>
           <div class="field">
-            <label>Low Color</label>
-            <div class="color-wrap">
-              <select id="overnightLowColor" data-default="LIGHT_RED"></select>
-              <span class="swatch" id="overnightLowColorSwatch"></span>
-            </div>
+            <label>ONL — Low <span class="pill ltred">Lt Red</span></label>
+            <input type="number" id="v-onl" step="0.01" placeholder="e.g. 516.40">
           </div>
         </div>
-        <div class="alerts-row">
-          <span class="alerts-label">Alerts</span>
-          <label class="cb-label"><input type="checkbox" id="alertOvernightHigh" checked> High cross</label>
-          <label class="cb-label"><input type="checkbox" id="alertOvernightLow" checked> Low cross</label>
-        </div>
       </div>
-    </div>
 
-    <!-- Opening Range -->
-    <div class="section">
-      <div class="section-header">
-        <h2 class="section-title">Opening Range High / Low</h2>
-        <label class="toggle-label" title="Show/Hide">
-          <input type="checkbox" id="showOR" checked>
-          <span class="toggle"></span>
+      <div class="section">
+        <h2 class="section-title">Opening Range (9:30–10:00)</h2>
+        <div class="field-row">
+          <div class="field">
+            <label>ORH — High <span class="pill dkgreen">Dk Green</span></label>
+            <input type="number" id="v-orh" step="0.01" placeholder="e.g. 521.50">
+          </div>
+          <div class="field">
+            <label>ORL — Low <span class="pill dkred">Dk Red</span></label>
+            <input type="number" id="v-orl" step="0.01" placeholder="e.g. 518.75">
+          </div>
+        </div>
+        <label class="cb-label mt4">
+          <input type="checkbox" id="v-showOR" checked>
+          Show opening range zone
         </label>
       </div>
-      <div class="level-body" id="orBody">
-        <div class="field-row">
-          <div class="field">
-            <label>High Color</label>
-            <div class="color-wrap">
-              <select id="orHighColor" data-default="DARK_GREEN"></select>
-              <span class="swatch" id="orHighColorSwatch"></span>
-            </div>
-          </div>
-          <div class="field">
-            <label>Low Color</label>
-            <div class="color-wrap">
-              <select id="orLowColor" data-default="DARK_RED"></select>
-              <span class="swatch" id="orLowColorSwatch"></span>
-            </div>
-          </div>
-        </div>
-        <div class="alerts-row">
-          <span class="alerts-label">Alerts</span>
-          <label class="cb-label"><input type="checkbox" id="alertORHigh" checked> High cross</label>
-          <label class="cb-label"><input type="checkbox" id="alertORLow" checked> Low cross</label>
-        </div>
-      </div>
-    </div>
 
-    <!-- Previous Day Box -->
-    <div class="section">
-      <div class="section-header">
-        <h2 class="section-title">Previous Day Box</h2>
-        <label class="toggle-label" title="Show/Hide">
-          <input type="checkbox" id="showBox" checked>
-          <span class="toggle"></span>
-        </label>
+      <div class="section">
+        <h2 class="section-title">Current Price</h2>
+        <div class="field">
+          <label>Price <span class="pill gold">Gold dashed line</span></label>
+          <input type="number" id="v-current" step="0.01" placeholder="e.g. 520.00">
+        </div>
       </div>
-      <div class="level-body" id="boxBody">
-        <div class="field-row">
-          <div class="field">
-            <label>Upper Cloud</label>
-            <div class="color-wrap">
-              <select id="boxUpperColor" data-default="DARK_RED"></select>
-              <span class="swatch" id="boxUpperColorSwatch"></span>
-            </div>
-          </div>
-          <div class="field">
-            <label>Lower Cloud</label>
-            <div class="color-wrap">
-              <select id="boxLowerColor" data-default="DARK_GREEN"></select>
-              <span class="swatch" id="boxLowerColorSwatch"></span>
-            </div>
-          </div>
+
+      <!-- Zone analysis -->
+      <div class="zone-card" id="zoneCard" style="display:none">
+        <div class="zone-title">Position Analysis</div>
+        <div class="zone-row">
+          <span class="zone-label">Zone</span>
+          <span class="zone-value" id="z-zone">—</span>
+        </div>
+        <div class="zone-row">
+          <span class="zone-label">Bias</span>
+          <span class="zone-value" id="z-bias">—</span>
+        </div>
+        <div class="zone-divider"></div>
+        <div class="zone-levels" id="z-levels"></div>
+      </div>
+
+    </aside>
+
+    <!-- Right: chart -->
+    <section class="chart-section">
+      <div class="chart-area" id="chartArea">
+        <div class="chart-empty" id="chartEmpty">
+          <div class="chart-empty-icon">📉</div>
+          <div>Enter price levels on the left to see visualization</div>
+          <button class="btn btn-primary mt8" id="sampleBtn2">Load Sample Data</button>
+        </div>
+        <div id="svgWrap" style="display:none; width:100%; height:100%;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== TAB: CODE GENERATOR ===== -->
+  <div class="tab-panel" id="panel-code">
+
+    <aside class="config-panel" id="configPanel">
+
+      <div class="section">
+        <h2 class="section-title">Session Settings</h2>
+        <div class="field">
+          <label>Opening Range Duration</label>
+          <select id="openingRangeMins">
+            <option value="15">15 minutes</option>
+            <option value="30" selected>30 minutes (default)</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+          </select>
         </div>
         <div class="field">
-          <label>Center Line Color</label>
-          <div class="color-wrap">
-            <select id="boxCenterColor" data-default="WHITE"></select>
-            <span class="swatch" id="boxCenterColorSwatch"></span>
-          </div>
+          <label>Preferred Timeframe <span class="hint">(in comments only)</span></label>
+          <select id="preferredTimeframe">
+            <option value="1">1-minute</option>
+            <option value="2" selected>2-minute</option>
+            <option value="5">5-minute</option>
+          </select>
         </div>
-      </div>
-    </div>
-
-    <!-- Half-Hour Lines -->
-    <div class="section">
-      <div class="section-header">
-        <h2 class="section-title">Half-Hour Vertical Lines</h2>
-        <label class="toggle-label" title="Show/Hide">
-          <input type="checkbox" id="showHalfHour" checked>
-          <span class="toggle"></span>
-        </label>
-      </div>
-      <div class="level-body" id="halfHourBody">
         <div class="field">
-          <label>Line Color</label>
-          <div class="color-wrap">
-            <select id="halfHourColor" data-default="WHITE"></select>
-            <span class="swatch" id="halfHourColorSwatch"></span>
+          <label>Line Weight <span class="hint">(1–5)</span></label>
+          <input type="number" id="lineWeight" min="1" max="5" value="2">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Previous Day High / Low</h2>
+          <label class="toggle-label"><input type="checkbox" id="showPrevDay" checked><span class="toggle"></span></label>
+        </div>
+        <div class="level-body" id="prevDayBody">
+          <div class="field-row">
+            <div class="field">
+              <label>High Color</label>
+              <div class="color-wrap">
+                <select id="prevDayHighColor" data-default="RED"></select>
+                <span class="swatch" id="prevDayHighColorSwatch"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Low Color</label>
+              <div class="color-wrap">
+                <select id="prevDayLowColor" data-default="GREEN"></select>
+                <span class="swatch" id="prevDayLowColorSwatch"></span>
+              </div>
+            </div>
+          </div>
+          <div class="alerts-row">
+            <span class="alerts-label">Alerts</span>
+            <label class="cb-label"><input type="checkbox" id="alertPrevDayHigh" checked> High cross</label>
+            <label class="cb-label"><input type="checkbox" id="alertPrevDayLow" checked> Low cross</label>
           </div>
         </div>
       </div>
-    </div>
 
-  </aside>
-
-  <!-- ===== RIGHT: CODE PANEL ===== -->
-  <section class="code-panel">
-    <div class="code-header">
-      <span class="code-title">Generated ThinkScript</span>
-      <div class="code-actions">
-        <button class="btn btn-sm btn-primary" id="copyBtn2">Copy</button>
-        <button class="btn btn-sm btn-secondary" id="downloadBtn2">Download .ts</button>
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Overnight High / Low</h2>
+          <label class="toggle-label"><input type="checkbox" id="showOvernight" checked><span class="toggle"></span></label>
+        </div>
+        <div class="level-body" id="overnightBody">
+          <div class="field-row">
+            <div class="field">
+              <label>High Color</label>
+              <div class="color-wrap">
+                <select id="overnightHighColor" data-default="LIGHT_GREEN"></select>
+                <span class="swatch" id="overnightHighColorSwatch"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Low Color</label>
+              <div class="color-wrap">
+                <select id="overnightLowColor" data-default="LIGHT_RED"></select>
+                <span class="swatch" id="overnightLowColorSwatch"></span>
+              </div>
+            </div>
+          </div>
+          <div class="alerts-row">
+            <span class="alerts-label">Alerts</span>
+            <label class="cb-label"><input type="checkbox" id="alertOvernightHigh" checked> High cross</label>
+            <label class="cb-label"><input type="checkbox" id="alertOvernightLow" checked> Low cross</label>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="code-container">
-      <pre><code id="codeContent"></code></pre>
-    </div>
-    <div class="import-instructions">
-      <h3>How to Import into ThinkorSwim</h3>
-      <ol>
-        <li>Click <strong>Download .ts</strong> above to save the file</li>
-        <li>In ThinkorSwim, open <strong>Studies → Edit Studies</strong></li>
-        <li>Click <strong>Import</strong> and select <code>tors_indicator.ts</code></li>
-        <li>Apply the study to your chart — all settings are adjustable in the study panel</li>
-      </ol>
-    </div>
-  </section>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Opening Range High / Low</h2>
+          <label class="toggle-label"><input type="checkbox" id="showOR" checked><span class="toggle"></span></label>
+        </div>
+        <div class="level-body" id="orBody">
+          <div class="field-row">
+            <div class="field">
+              <label>High Color</label>
+              <div class="color-wrap">
+                <select id="orHighColor" data-default="DARK_GREEN"></select>
+                <span class="swatch" id="orHighColorSwatch"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Low Color</label>
+              <div class="color-wrap">
+                <select id="orLowColor" data-default="DARK_RED"></select>
+                <span class="swatch" id="orLowColorSwatch"></span>
+              </div>
+            </div>
+          </div>
+          <div class="alerts-row">
+            <span class="alerts-label">Alerts</span>
+            <label class="cb-label"><input type="checkbox" id="alertORHigh" checked> High cross</label>
+            <label class="cb-label"><input type="checkbox" id="alertORLow" checked> Low cross</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Previous Day Box</h2>
+          <label class="toggle-label"><input type="checkbox" id="showBox" checked><span class="toggle"></span></label>
+        </div>
+        <div class="level-body" id="boxBody">
+          <div class="field-row">
+            <div class="field">
+              <label>Upper Cloud</label>
+              <div class="color-wrap">
+                <select id="boxUpperColor" data-default="DARK_RED"></select>
+                <span class="swatch" id="boxUpperColorSwatch"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Lower Cloud</label>
+              <div class="color-wrap">
+                <select id="boxLowerColor" data-default="DARK_GREEN"></select>
+                <span class="swatch" id="boxLowerColorSwatch"></span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Center Line Color</label>
+            <div class="color-wrap">
+              <select id="boxCenterColor" data-default="WHITE"></select>
+              <span class="swatch" id="boxCenterColorSwatch"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">Half-Hour Vertical Lines</h2>
+          <label class="toggle-label"><input type="checkbox" id="showHalfHour" checked><span class="toggle"></span></label>
+        </div>
+        <div class="level-body" id="halfHourBody">
+          <div class="field">
+            <label>Line Color</label>
+            <div class="color-wrap">
+              <select id="halfHourColor" data-default="WHITE"></select>
+              <span class="swatch" id="halfHourColorSwatch"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <section class="code-panel">
+      <div class="code-header">
+        <span class="code-title">Generated ThinkScript</span>
+        <div class="code-actions">
+          <button class="btn btn-sm btn-primary" id="copyBtn2">Copy</button>
+          <button class="btn btn-sm btn-secondary" id="downloadBtn2">Download .ts</button>
+        </div>
+      </div>
+      <div class="code-container">
+        <pre><code id="codeContent"></code></pre>
+      </div>
+      <div class="import-instructions">
+        <h3>How to Import into ThinkorSwim</h3>
+        <ol>
+          <li>Click <strong>Download .ts</strong> above to save the file</li>
+          <li>In ThinkorSwim, open <strong>Studies → Edit Studies</strong></li>
+          <li>Click <strong>Import</strong> and select <code>tors_indicator.ts</code></li>
+          <li>Apply the study to your chart — all settings are adjustable in the study panel</li>
+        </ol>
+      </div>
+    </section>
+
+  </div><!-- end panel-code -->
 </main>
 
 <script src="generator.js"></script>
