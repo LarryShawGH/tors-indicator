@@ -243,9 +243,28 @@ main { display: flex; flex: 1; overflow: hidden; }
 
 .input-toolbar {
   display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
 }
+
+.upload-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.file-msg {
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.file-msg.success { background: #00c85318; color: #00c853; border: 1px solid #00c85340; }
+.file-msg.error   { background: #ff525218; color: #ff7070; border: 1px solid #ff525240; }
 
 /* Zone analysis card */
 .zone-card {

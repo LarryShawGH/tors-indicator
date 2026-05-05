@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TorS Indicator Configurator</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -39,9 +40,13 @@
     <aside class="input-panel" id="inputPanel">
 
       <div class="input-toolbar">
-        <button class="btn btn-sm btn-ghost" id="sampleBtn">Load Sample Data</button>
+        <label class="btn btn-sm btn-primary upload-btn" for="fileInput">📂 Upload Excel / CSV</label>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
+        <button class="btn btn-sm btn-ghost" id="templateBtn">↓ Template</button>
+        <button class="btn btn-sm btn-ghost" id="sampleBtn">Sample</button>
         <button class="btn btn-sm btn-ghost" id="clearBtn">Clear</button>
       </div>
+      <div class="file-msg" id="fileMsg" style="display:none"></div>
 
       <div class="section">
         <h2 class="section-title">Previous Day</h2>

@@ -26,6 +26,133 @@ const VIZ_COLORS = {
 };
 
 // ================================================================
+// EXCEL / CSV IMPORT
+// ================================================================
+
+// Maps any reasonable label variation → input element id
+const LABEL_MAP = {
+  'pdh': 'v-pdh', 'prev day high': 'v-pdh', 'previous day high': 'v-pdh', 'pd high': 'v-pdh',
+  'pdl': 'v-pdl', 'prev day low': 'v-pdl', 'previous day low': 'v-pdl', 'pd low': 'v-pdl',
+  'onh': 'v-onh', 'overnight high': 'v-onh', 'on high': 'v-onh',
+  'onl': 'v-onl', 'overnight low': 'v-onl', 'on low': 'v-onl',
+  'orh': 'v-orh', 'opening range high': 'v-orh', 'or high': 'v-orh',
+  'orl': 'v-orl', 'opening range low': 'v-orl', 'or low': 'v-orl',
+  'current': 'v-current', 'current price': 'v-current', 'price': 'v-current', 'last': 'v-current',
+};
+
+// For multi-column headers (PDH, PDL … as column names, one row per day)
+const COL_MAP = {
+  'pdh': 'v-pdh', 'prevdayhigh': 'v-pdh', 'previousdayhigh': 'v-pdh',
+  'pdl': 'v-pdl', 'prevdaylow': 'v-pdl', 'previousdaylow': 'v-pdl',
+  'onh': 'v-onh', 'overnighthigh': 'v-onh',
+  'onl': 'v-onl', 'overnightlow': 'v-onl',
+  'orh': 'v-orh', 'openingrangehigh': 'v-orh',
+  'orl': 'v-orl', 'openingrangelow': 'v-orl',
+  'current': 'v-current', 'currentprice': 'v-current',
+};
+
+function normalizeKey(s) {
+  return String(s).toLowerCase().trim().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
+}
+
+function parseRows(rows) {
+  if (!rows || rows.length === 0) { showFileMsg('No data found in the file.', 'error'); return; }
+
+  const first    = rows[0];
+  const colKeys  = Object.keys(first);
+  const lowerKeys = colKeys.map(k => normalizeKey(k));
+
+  // Detect two-column format: has a "level" or "label" column
+  const levelColIdx = lowerKeys.findIndex(k => ['level','label','name','indicator','levels'].includes(k));
+  const priceColIdx = lowerKeys.findIndex(k => ['price','value'].includes(k));
+
+  let matched = 0;
+
+  if (levelColIdx !== -1 && priceColIdx !== -1) {
+    // Two-column: each row is one level
+    const lvlCol = colKeys[levelColIdx];
+    const priceCol = colKeys[priceColIdx];
+    rows.forEach(row => {
+      const label   = normalizeKey(String(row[lvlCol] || ''));
+      const price   = parseFloat(row[priceCol]);
+      const inputId = LABEL_MAP[label];
+      if (inputId && !isNaN(price)) { document.getElementById(inputId).value = price; matched++; }
+    });
+  } else {
+    // Multi-column: headers are PDH, PDL, etc. — use the last data row
+    const lastRow = rows[rows.length - 1];
+    colKeys.forEach(col => {
+      const norm    = normalizeKey(col).replace(/ /g, '');
+      const inputId = COL_MAP[norm];
+      const price   = parseFloat(lastRow[col]);
+      if (inputId && !isNaN(price)) { document.getElementById(inputId).value = price; matched++; }
+    });
+  }
+
+  if (matched === 0) {
+    showFileMsg('No recognizable price levels found. Download the template to see the expected format.', 'error');
+    return;
+  }
+
+  updateVisual();
+  showFileMsg(`✓ Loaded ${matched} price level${matched !== 1 ? 's' : ''}`, 'success');
+}
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = ''; // allow re-uploading same file
+
+  const reader = new FileReader();
+
+  if (file.name.toLowerCase().endsWith('.csv')) {
+    reader.onload = e => {
+      try {
+        const wb   = XLSX.read(e.target.result, { type: 'string' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        parseRows(rows);
+      } catch (err) { showFileMsg('Could not parse CSV: ' + err.message, 'error'); }
+    };
+    reader.readAsText(file);
+  } else {
+    reader.onload = e => {
+      try {
+        const wb   = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        parseRows(rows);
+      } catch (err) { showFileMsg('Could not parse Excel file: ' + err.message, 'error'); }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function downloadTemplate() {
+  const wb   = XLSX.utils.book_new();
+  const data = [
+    ['Level', 'Price', 'Description'],
+    ['PDH',     524.50, 'Previous Day High'],
+    ['PDL',     517.25, 'Previous Day Low'],
+    ['ONH',     525.80, 'Overnight High  (4:00 PM prior day – 9:30 AM)'],
+    ['ONL',     516.40, 'Overnight Low   (4:00 PM prior day – 9:30 AM)'],
+    ['ORH',     521.50, 'Opening Range High  (9:30 AM – 10:00 AM)'],
+    ['ORL',     518.75, 'Opening Range Low   (9:30 AM – 10:00 AM)'],
+    ['Current', 520.00, 'Current Price'],
+  ];
+  const ws    = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 46 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'TorS Levels');
+  XLSX.writeFile(wb, 'tors_template.xlsx');
+}
+
+function showFileMsg(msg, type) {
+  const el      = document.getElementById('fileMsg');
+  el.textContent = msg;
+  el.className   = 'file-msg ' + type;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, type === 'error' ? 6000 : 3000);
+}
+
+// ================================================================
 // TAB SWITCHING
 // ================================================================
 function initTabs() {
@@ -588,9 +715,11 @@ document.addEventListener('DOMContentLoaded', () => {
   id('inputPanel').addEventListener('input',  updateVisual);
   id('inputPanel').addEventListener('change', updateVisual);
 
-  id('sampleBtn').addEventListener('click', () => { setVisualInputs(SAMPLE_DATA); updateVisual(); });
+  id('fileInput').addEventListener('change', handleFileUpload);
+  id('templateBtn').addEventListener('click', downloadTemplate);
+  id('sampleBtn').addEventListener('click',  () => { setVisualInputs(SAMPLE_DATA); updateVisual(); });
   id('sampleBtn2').addEventListener('click', () => { setVisualInputs(SAMPLE_DATA); updateVisual(); });
-  id('clearBtn').addEventListener('click', () => { clearVisualInputs(); updateVisual(); });
+  id('clearBtn').addEventListener('click',   () => { clearVisualInputs(); updateVisual(); });
 
   // Code generator
   populateColorSelects();
